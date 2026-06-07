@@ -1,0 +1,314 @@
+{
+  "_type": "export",
+  "__export_format": 4,
+  "__export_source": "assistencia-api",
+  "resources": [
+    {
+      "_id": "wrk_assistencia",
+      "_type": "workspace",
+      "name": "API Assistência Técnica",
+      "description": "Coleção de requests da API de Gestão de Ordens de Serviço"
+    },
+    {
+      "_id": "env_base",
+      "_type": "environment",
+      "parentId": "wrk_assistencia",
+      "name": "Base",
+      "data": {
+        "base_url": "http://127.0.0.1:8000",
+        "token": ""
+      }
+    },
+    {
+      "_id": "fld_auth",
+      "_type": "request_group",
+      "parentId": "wrk_assistencia",
+      "name": "1. Autenticação"
+    },
+    {
+      "_id": "req_login",
+      "_type": "request",
+      "parentId": "fld_auth",
+      "name": "Login (admin)",
+      "method": "POST",
+      "url": "{{ base_url }}/auth/login",
+      "body": {
+        "mimeType": "application/x-www-form-urlencoded",
+        "params": [
+          { "name": "username", "value": "admin@assistencia.com" },
+          { "name": "password", "value": "admin123" }
+        ]
+      },
+      "description": "Faz login e retorna o access_token. Copie o token para a variável de ambiente."
+    },
+    {
+      "_id": "req_eu",
+      "_type": "request",
+      "parentId": "fld_auth",
+      "name": "Usuário logado (/auth/eu)",
+      "method": "GET",
+      "url": "{{ base_url }}/auth/eu",
+      "headers": [{ "name": "Authorization", "value": "Bearer {{ token }}" }]
+    },
+    {
+      "_id": "req_registrar",
+      "_type": "request",
+      "parentId": "fld_auth",
+      "name": "Registrar usuário (admin)",
+      "method": "POST",
+      "url": "{{ base_url }}/auth/registrar",
+      "headers": [
+        { "name": "Authorization", "value": "Bearer {{ token }}" },
+        { "name": "Content-Type", "value": "application/json" }
+      ],
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"nome\": \"Novo Tecnico\",\n  \"email\": \"novo@assistencia.com\",\n  \"senha\": \"senha123\",\n  \"perfil\": \"tecnico\"\n}"
+      }
+    },
+    {
+      "_id": "req_logout",
+      "_type": "request",
+      "parentId": "fld_auth",
+      "name": "Logout",
+      "method": "POST",
+      "url": "{{ base_url }}/auth/logout",
+      "headers": [{ "name": "Authorization", "value": "Bearer {{ token }}" }]
+    },
+    {
+      "_id": "fld_clientes",
+      "_type": "request_group",
+      "parentId": "wrk_assistencia",
+      "name": "2. Clientes"
+    },
+    {
+      "_id": "req_cli_criar",
+      "_type": "request",
+      "parentId": "fld_clientes",
+      "name": "Criar cliente (com CEP -> ViaCEP)",
+      "method": "POST",
+      "url": "{{ base_url }}/clientes",
+      "headers": [
+        { "name": "Authorization", "value": "Bearer {{ token }}" },
+        { "name": "Content-Type", "value": "application/json" }
+      ],
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"nome\": \"Cliente Exemplo\",\n  \"cpf\": \"12345678901\",\n  \"telefone\": \"62999990000\",\n  \"email\": \"cliente@email.com\",\n  \"cep\": \"01001000\",\n  \"numero\": \"100\"\n}"
+      },
+      "description": "Ao enviar o CEP, o endereço é preenchido automaticamente via ViaCEP."
+    },
+    {
+      "_id": "req_cli_listar",
+      "_type": "request",
+      "parentId": "fld_clientes",
+      "name": "Listar / buscar clientes",
+      "method": "GET",
+      "url": "{{ base_url }}/clientes?busca=Maria",
+      "headers": [{ "name": "Authorization", "value": "Bearer {{ token }}" }]
+    },
+    {
+      "_id": "req_cli_buscar",
+      "_type": "request",
+      "parentId": "fld_clientes",
+      "name": "Buscar cliente por id",
+      "method": "GET",
+      "url": "{{ base_url }}/clientes/1",
+      "headers": [{ "name": "Authorization", "value": "Bearer {{ token }}" }]
+    },
+    {
+      "_id": "req_cli_atualizar",
+      "_type": "request",
+      "parentId": "fld_clientes",
+      "name": "Atualizar cliente",
+      "method": "PUT",
+      "url": "{{ base_url }}/clientes/1",
+      "headers": [
+        { "name": "Authorization", "value": "Bearer {{ token }}" },
+        { "name": "Content-Type", "value": "application/json" }
+      ],
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"telefone\": \"62988887777\"\n}"
+      }
+    },
+    {
+      "_id": "fld_pecas",
+      "_type": "request_group",
+      "parentId": "wrk_assistencia",
+      "name": "3. Peças e Estoque"
+    },
+    {
+      "_id": "req_peca_criar",
+      "_type": "request",
+      "parentId": "fld_pecas",
+      "name": "Criar peça (admin)",
+      "method": "POST",
+      "url": "{{ base_url }}/pecas",
+      "headers": [
+        { "name": "Authorization", "value": "Bearer {{ token }}" },
+        { "name": "Content-Type", "value": "application/json" }
+      ],
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"nome\": \"Memoria RAM 8GB\",\n  \"codigo\": \"RAM-8GB-01\",\n  \"descricao\": \"DDR4\",\n  \"preco\": 200.0,\n  \"estoque\": 10\n}"
+      }
+    },
+    {
+      "_id": "req_peca_listar",
+      "_type": "request",
+      "parentId": "fld_pecas",
+      "name": "Listar peças",
+      "method": "GET",
+      "url": "{{ base_url }}/pecas",
+      "headers": [{ "name": "Authorization", "value": "Bearer {{ token }}" }]
+    },
+    {
+      "_id": "req_peca_mov",
+      "_type": "request",
+      "parentId": "fld_pecas",
+      "name": "Movimentar estoque (entrada/saida)",
+      "method": "POST",
+      "url": "{{ base_url }}/pecas/1/movimentar",
+      "headers": [
+        { "name": "Authorization", "value": "Bearer {{ token }}" },
+        { "name": "Content-Type", "value": "application/json" }
+      ],
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"tipo\": \"entrada\",\n  \"quantidade\": 5,\n  \"observacao\": \"Compra de fornecedor\"\n}"
+      }
+    },
+    {
+      "_id": "fld_ordens",
+      "_type": "request_group",
+      "parentId": "wrk_assistencia",
+      "name": "4. Ordens de Serviço"
+    },
+    {
+      "_id": "req_os_abrir",
+      "_type": "request",
+      "parentId": "fld_ordens",
+      "name": "Abrir ordem de serviço",
+      "method": "POST",
+      "url": "{{ base_url }}/ordens",
+      "headers": [
+        { "name": "Authorization", "value": "Bearer {{ token }}" },
+        { "name": "Content-Type", "value": "application/json" }
+      ],
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"cliente_id\": 1,\n  \"equipamento\": \"Notebook Dell\",\n  \"descricao_problema\": \"Nao liga\",\n  \"prioridade\": \"alta\"\n}"
+      }
+    },
+    {
+      "_id": "req_os_listar",
+      "_type": "request",
+      "parentId": "fld_ordens",
+      "name": "Listar ordens",
+      "method": "GET",
+      "url": "{{ base_url }}/ordens",
+      "headers": [{ "name": "Authorization", "value": "Bearer {{ token }}" }]
+    },
+    {
+      "_id": "req_os_tecnico",
+      "_type": "request",
+      "parentId": "fld_ordens",
+      "name": "Atribuir técnico",
+      "method": "PATCH",
+      "url": "{{ base_url }}/ordens/1/tecnico",
+      "headers": [
+        { "name": "Authorization", "value": "Bearer {{ token }}" },
+        { "name": "Content-Type", "value": "application/json" }
+      ],
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"tecnico_id\": 2\n}"
+      }
+    },
+    {
+      "_id": "req_os_status",
+      "_type": "request",
+      "parentId": "fld_ordens",
+      "name": "Atualizar status",
+      "method": "PATCH",
+      "url": "{{ base_url }}/ordens/1/status",
+      "headers": [
+        { "name": "Authorization", "value": "Bearer {{ token }}" },
+        { "name": "Content-Type", "value": "application/json" }
+      ],
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"status\": \"em_andamento\",\n  \"observacao\": \"Iniciado o reparo\"\n}"
+      },
+      "description": "Para cancelar, use status=cancelada e informe motivo_cancelamento."
+    },
+    {
+      "_id": "req_os_peca",
+      "_type": "request",
+      "parentId": "fld_ordens",
+      "name": "Adicionar peça à OS",
+      "method": "POST",
+      "url": "{{ base_url }}/ordens/1/pecas",
+      "headers": [
+        { "name": "Authorization", "value": "Bearer {{ token }}" },
+        { "name": "Content-Type", "value": "application/json" }
+      ],
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"peca_id\": 1,\n  \"quantidade\": 1\n}"
+      }
+    },
+    {
+      "_id": "fld_relatorios",
+      "_type": "request_group",
+      "parentId": "wrk_assistencia",
+      "name": "5. Relatórios"
+    },
+    {
+      "_id": "req_rel_status",
+      "_type": "request",
+      "parentId": "fld_relatorios",
+      "name": "Ordens por status",
+      "method": "GET",
+      "url": "{{ base_url }}/relatorios/ordens-por-status",
+      "headers": [{ "name": "Authorization", "value": "Bearer {{ token }}" }]
+    },
+    {
+      "_id": "req_rel_atraso",
+      "_type": "request",
+      "parentId": "fld_relatorios",
+      "name": "Ordens em atraso",
+      "method": "GET",
+      "url": "{{ base_url }}/relatorios/ordens-em-atraso",
+      "headers": [{ "name": "Authorization", "value": "Bearer {{ token }}" }]
+    },
+    {
+      "_id": "req_rel_tecnicos",
+      "_type": "request",
+      "parentId": "fld_relatorios",
+      "name": "Técnicos com mais atendimentos",
+      "method": "GET",
+      "url": "{{ base_url }}/relatorios/tecnicos-mais-atendimentos",
+      "headers": [{ "name": "Authorization", "value": "Bearer {{ token }}" }]
+    },
+    {
+      "_id": "req_rel_pecas",
+      "_type": "request",
+      "parentId": "fld_relatorios",
+      "name": "Peças mais utilizadas",
+      "method": "GET",
+      "url": "{{ base_url }}/relatorios/pecas-mais-utilizadas",
+      "headers": [{ "name": "Authorization", "value": "Bearer {{ token }}" }]
+    },
+    {
+      "_id": "req_rel_tempo",
+      "_type": "request",
+      "parentId": "fld_relatorios",
+      "name": "Tempo médio de atendimento",
+      "method": "GET",
+      "url": "{{ base_url }}/relatorios/tempo-medio-atendimento",
+      "headers": [{ "name": "Authorization", "value": "Bearer {{ token }}" }]
+    }
+  ]
+}

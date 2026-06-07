@@ -1,0 +1,21 @@
+# --- Framework web ---
+fastapi==0.115.6          # o framework da API (rotas, validação, Swagger automático)
+uvicorn[standard]==0.34.0 # o servidor que "roda" a aplicação
+
+# --- Banco de dados ---
+sqlalchemy==2.0.36        # ORM: mapeia classes Python <-> tabelas do banco
+alembic==1.14.0           # migrations: versiona a estrutura do banco
+
+# --- Validação ---
+pydantic==2.10.4          # schemas de entrada/saída (já vem com o FastAPI)
+pydantic-settings==2.7.0  # carrega configurações de variáveis de ambiente
+email-validator==2.2.0    # valida formato de e-mail nos schemas
+
+# --- Segurança / Autenticação ---
+python-jose[cryptography]==3.3.0  # cria e valida tokens JWT
+passlib[bcrypt]==1.7.4            # faz hash seguro das senhas
+bcrypt==4.0.1                    # versão fixada (compatível com passlib)
+python-multipart==0.0.20         # necessário para o formulário de login
+
+# --- Integração externa ---
+httpx==0.28.1             # cliente HTTP para consumir o ViaCEP
